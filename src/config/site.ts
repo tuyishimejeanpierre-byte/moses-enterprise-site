@@ -3,23 +3,22 @@ import settingsData from "../data/generated/settings.json";
 import { applySettings, type Generated } from "../lib/settings";
 
 const base = {
-  template: "shop", // "cakes" | "shop"
+  template: "shop",
 
-  name: "FreshMart Supermarket",
-  tagline: "Fresh groceries, fair prices, close to home",
+  name: "Moses Enterprise",
+  tagline: "Cold drinks, fair prices, delivered in Mukono",
   description:
-    "Your neighbourhood supermarket for fresh produce, groceries, drinks and household essentials. Order by WhatsApp and get it delivered.",
-  url: "https://shop-demo-dcd.pages.dev",
+    "Moses Enterprise in Mukono stocks whisky, rum, vodka, waragi, cognac and wine at fair prices. Order for pickup or delivery. 18+ only.",
+  url: "https://example.com", // set to the live address after deploying
 
-  currency: "UGX", // change per client
+  currency: "UGX",
 
-  // Brand colours: override per client, no component edits needed
   theme: {
-    brand: "#1f7a4d",
-    "brand-dark": "#155c39",
-    accent: "#ffb703",
-    surface: "#f6faf4",
-    ink: "#14261c",
+    brand: "#8a4b08",
+    "brand-dark": "#5f3305",
+    accent: "#f2b134",
+    surface: "#faf6ef",
+    ink: "#1f1a14",
   },
 
   nav: [
@@ -32,34 +31,40 @@ const base = {
 
   contact: {
     // international format, digits only, no + or spaces
-    whatsapp: "256700000000",
+    whatsapp: "256780689924",
     whatsappMessage: "Hi, I'd like to place an order.",
-    phone: "+256 700 000 000",
-    email: "hello@example.com",
-    address: "Main Street, Town Centre",
-    mapEmbedUrl: "", // Google Maps → Share → Embed a map → copy the src="..." URL
+    phone: "+256 780 689 924",
+    email: "", // ask the owner. Leave empty to hide it.
+    address: "Mukono, Uganda", // add the street or landmark
+    mapEmbedUrl: "",
   },
 
-  hours: "Mon - Sat: 7am - 9pm, Sun: 8am - 8pm",
-    timezone: "Africa/Kampala", // change per client (IANA name)
+  // CONFIRM with the owner. These can be changed later in the sheet's Settings tab.
+  hours: "Mon - Sun: 9am - 10pm",
+  timezone: "Africa/Kampala",
   hoursWeekly: [
-    ["08:00", "20:00"], // Sunday
-    ["07:00", "21:00"], // Monday
-    ["07:00", "21:00"], // Tuesday
-    ["07:00", "21:00"], // Wednesday
-    ["07:00", "21:00"], // Thursday
-    ["07:00", "21:00"], // Friday
-    ["07:00", "21:00"], // Saturday
+    ["09:00", "22:00"], // Sunday
+    ["09:00", "22:00"], // Monday
+    ["09:00", "22:00"], // Tuesday
+    ["09:00", "22:00"], // Wednesday
+    ["09:00", "22:00"], // Thursday
+    ["09:00", "22:00"], // Friday
+    ["09:00", "22:00"], // Saturday
   ] as ([string, string] | null)[],
-  announcement: "", // set from the sheet, e.g. "Closed Monday for the holiday"
 
+  announcement: "",
+  legalNote:
+    "Alcohol is sold to persons aged 18 and above only. Please drink responsibly.",
+
+  // bottles are tall, so show the whole bottle instead of cropping it
+  productImageFit: "contain" as "contain" | "cover",
 
   seo: {
-    schemaType: "GroceryStore", // or "Store" / "Bakery"
-    ogImage: "/demo/og.jpg",
+    schemaType: "LiquorStore",
+    ogImage: "",
     openingHours: [] as string[],
     priceRange: "",
-    noindex: true, // demos stay hidden from Google. Set to false for a real client.
+    noindex: true, // keep true until launch, then set to false
   },
 
   socials: {
@@ -68,100 +73,110 @@ const base = {
     tiktok: "",
   },
 
-  // Google Sheet published as CSV (set up in step 3)
   sheet,
 
   hero: {
-    eyebrow: "Fresh every morning",
-    title: "Everything you need, fresh and close to home",
+    eyebrow: "Drinks shop in Mukono",
+    title: "Your favourite drinks, cold and ready",
     subtitle:
-      "Quality groceries, fair prices and friendly service. Visit us or send your list on WhatsApp and we will deliver.",
-    image: "/demo/hero.jpg",
+      "Whisky, rum, vodka, waragi, cognac and wine at fair prices. Collect from the shop or have it delivered in Mukono.",
+    image: "", // later, a photo of the shop or shelves, e.g. "/images/hero.jpg"
   },
 
   // slug must match the "category" column in the sheet
   categories: [
     {
-      slug: "fresh",
-      title: "Fresh produce",
-      blurb: "Fruit and vegetables, picked fresh.",
-      image: "/demo/cat-fresh.jpg",
+      slug: "whisky",
+      title: "Whisky",
+      blurb: "Blended and premium whiskies.",
+      image: "/images/products/bond-7.jpg",
     },
     {
-      slug: "groceries",
-      title: "Groceries",
-      blurb: "Pantry staples for every kitchen.",
-      image: "/demo/cat-groceries.jpg",
+      slug: "rum",
+      title: "Rum",
+      blurb: "Spiced and gold rums.",
+      image: "/images/products/captain-morgan-gold.jpg",
     },
     {
-      slug: "drinks",
-      title: "Drinks",
-      blurb: "Juices, sodas and bottled water.",
-      image: "/demo/cat-drinks.jpg",
+      slug: "vodka",
+      title: "Vodka",
+      blurb: "Smooth, clean and mixable.",
+      image: "/images/products/smirnoff.jpg",
     },
     {
-      slug: "household",
-      title: "Household",
-      blurb: "Cleaning and everyday essentials.",
-      image: "/demo/cat-household.jpg",
+      slug: "waragi",
+      title: "Waragi",
+      blurb: "Uganda Waragi in every flavour.",
+      image: "/images/products/uganda-waragi-original.jpg",
+    },
+    {
+      slug: "cognac",
+      title: "Cognac",
+      blurb: "Fine cognac for special occasions.",
+      image: "/images/products/hennessy-vsop.jpg",
+    },
+    {
+      slug: "wine",
+      title: "Wine & sherry",
+      blurb: "Sherry and wines.",
+      image: "/images/products/sherry.jpg",
     },
   ],
 
   delivery: {
     enabled: true,
-    areas: ["Town Centre", "Riverside", "Hillview"],
-    fee: "From 3,000",
-    note: "Free delivery on orders over 100,000.",
+    areas: ["Mukono Town", "Nearby areas on request"], // CONFIRM
+    fee: "Depends on distance", // CONFIRM
+    note: "Delivery to customers aged 18 and above only. ID may be requested.",
   },
 
   trust: [
-    { title: "Fresh every morning", text: "Produce delivered daily, never stale." },
-    { title: "Fair everyday prices", text: "Honest prices with weekly offers." },
-    { title: "Fast local delivery", text: "Send your list and we bring it to you." },
-    { title: "Friendly service", text: "Real people who know their shop." },
+    { title: "Genuine brands", text: "Stock bought from trusted suppliers." },
+    { title: "Fair prices", text: "Honest prices with regular offers." },
+    { title: "Fast delivery", text: "Quick delivery around Mukono." },
+    { title: "18+ only", text: "We sell responsibly to adults only." },
   ],
 
   howToOrder: [
     {
-      title: "Send your list",
-      text: "Message us your shopping list on WhatsApp, or call the shop.",
+      title: "Choose your drinks",
+      text: "Browse the products and build your list, or just tell us what you need.",
     },
     {
-      title: "We pack and confirm",
-      text: "We check availability, confirm the total and pack your order.",
+      title: "We confirm",
+      text: "We check stock, confirm the total and agree pickup or delivery.",
     },
     {
-      title: "Pick up or delivery",
-      text: "Collect from the shop or have it delivered to your door.",
+      title: "Collect or receive",
+      text: "Pick up from the shop or receive your order at your door.",
     },
   ],
-  orderNotice: "Orders are packed within the hour during opening times.",
+  orderNotice: "Orders are confirmed before delivery.",
 
   about: {
     eyebrow: "Our story",
-    title: "Your neighbourhood shop",
+    title: "Your neighbourhood drinks shop",
     paragraphs: [
-      "Welcome to Tuyishime Shop — your one-stop online store for quality products at affordable prices.",
-      "We make shopping simple, fast, and reliable with secure checkout and quick delivery.",
+      "Replace this with the owner's story: when Moses Enterprise opened, what it stocks, and why customers in Mukono trust it.",
+      "Keep it short and warm.",
     ],
-    image: "/demo/about.jpg",
+    image: "",
     highlights: [
       {
-        title: "Locally run",
-        text: "Owned and run by people from the neighbourhood.",
+        title: "Wide selection",
+        text: "Whisky, rum, vodka, waragi, cognac and wine under one roof.",
       },
       {
-        title: "Quality first",
-        text: "We check every delivery before it reaches the shelf.",
+        title: "Fair, clear prices",
+        text: "Prices are updated on the site as they change.",
       },
       {
-        title: "Always improving",
-        text: "Tell us what you want us to stock and we will try.",
+        title: "Local and reliable",
+        text: "A shop Mukono customers can count on.",
       },
     ],
   },
 
-  // Use [] if the client has no real reviews yet. The section hides itself.
   testimonials: [] as { name: string; occasion: string; text: string }[],
 };
 
