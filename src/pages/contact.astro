@@ -42,10 +42,16 @@ const input =
           <p class="text-sm text-ink/70">Phone</p>
           <a href={`tel:${tel}`} class="font-medium hover:text-brand">{contact.phone}</a>
         </li>
-        <li>
-          <p class="text-sm text-ink/70">Email</p>
-          <a href={`mailto:${contact.email}`} class="font-medium hover:text-brand">{contact.email}</a>
-        </li>
+                {
+          contact.email && (
+            <li>
+              <p class="text-sm text-ink/70">Email</p>
+              <a href={`mailto:${contact.email}`} class="font-medium hover:text-brand">
+                {contact.email}
+              </a>
+            </li>
+          )
+        }
         <li>
           <p class="text-sm text-ink/70">Address</p>
           <p class="font-medium">{contact.address}</p>

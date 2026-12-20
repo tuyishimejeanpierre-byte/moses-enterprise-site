@@ -1,4 +1,5 @@
 ---
+import { site } from "../config/site";
 import type { Offer } from "../lib/types";
 import { formatPrice, discountPercent, shortDate } from "../lib/format";
 import { whatsappLink } from "../lib/whatsapp";
@@ -16,10 +17,16 @@ const message = `Hi, I'd like to order: ${offer.title}${offer.unit ? ` (${offer.
 <article
   class="group flex h-full flex-col overflow-hidden rounded-2xl bg-white text-ink shadow-sm"
 >
-  <div class="relative aspect-square overflow-hidden">
+  <div
+    class:list={[
+      "relative aspect-square overflow-hidden",
+      site.productImageFit === "contain" && "bg-white p-4",
+    ]}
+  >
     <MediaImage
       src={offer.image}
       alt=""
+      fit={site.productImageFit}
       sizes="(min-width: 1024px) 280px, 50vw"
       class="transition duration-500 group-hover:scale-105"
     />
@@ -35,24 +42,28 @@ const message = `Hi, I'd like to order: ${offer.title}${offer.unit ? ` (${offer.
     <h3 class="text-base font-semibold leading-snug sm:text-lg">
       {offer.title}
     </h3>
-    {offer.unit && <p class="text-sm text-ink/70">{offer.unit}
-     Ends {shortDate(offer.endDate)}
-    </p>}
-
+    {offer.unit && <p class="text-sm text-ink/70">{offer.unit}</p>}
+    {
+      offer.endDate && (
+        <p class="mt-1 text-xs font-medium text-brand-dark">
+          Ends {shortDate(offer.endDate)}
+        </p>
+      )
+    }
     <div class="mt-2 flex flex-wrap items-baseline gap-x-2">
       <span class="text-lg font-bold text-brand-dark sm:text-xl">
         {formatPrice(offer.price)}
       </span>
       {
         offer.oldPrice && (
-          <span class="text-sm text-ink/60 line-through">
+          <span class="text-sm text-ink/70 line-through">
             {formatPrice(offer.oldPrice)}
           </span>
         )
       }
     </div>
     <div class="mt-auto pt-4">
-            <a
+      <a
         href={whatsappLink(message)}
         target="_blank"
         rel="noopener"

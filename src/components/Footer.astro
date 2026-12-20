@@ -18,15 +18,22 @@ const year = new Date().getFullYear();
         <li>{site.contact.address}</li>
         <li>{site.hours}</li>
         <li>
-          <a href={`tel:${site.contact.phone.replace(/\s/g, "")}`} class="hover:text-white">
+          <a
+            href={`tel:${site.contact.phone.replace(/\s/g, "")}`}
+            class="hover:text-white"
+          >
             {site.contact.phone}
           </a>
         </li>
-        <li>
-          <a href={`mailto:${site.contact.email}`} class="hover:text-white">
-            {site.contact.email}
-          </a>
-        </li>
+        {
+          site.contact.email && (
+            <li>
+              <a href={`mailto:${site.contact.email}`} class="hover:text-white">
+                {site.contact.email}
+              </a>
+            </li>
+          )
+        }
       </ul>
     </div>
 
@@ -36,7 +43,9 @@ const year = new Date().getFullYear();
         {
           site.nav.map((item) => (
             <li>
-              <a href={item.href} class="hover:text-white">{item.label}</a>
+              <a href={item.href} class="hover:text-white">
+                {item.label}
+              </a>
             </li>
           ))
         }
@@ -61,6 +70,14 @@ const year = new Date().getFullYear();
       }
     </div>
   </div>
+
+  {
+    site.legalNote && (
+      <p class="mx-auto max-w-6xl px-5 pb-6 text-sm text-white/70">
+        {site.legalNote}
+      </p>
+    )
+  }
 
   <div class="border-t border-white/10 py-5 text-center text-xs text-white/50">
     &copy; {year} {site.name}. All rights reserved.

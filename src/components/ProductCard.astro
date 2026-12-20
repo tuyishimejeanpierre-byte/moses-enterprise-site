@@ -19,10 +19,16 @@ const message = `Hi, I'd like to order: ${item.name}${item.unit ? ` (${item.unit
 <article
   class="group flex h-full flex-col overflow-hidden rounded-2xl bg-white ring-1 ring-brand/10 transition hover:shadow-lg"
 >
-  <div class="aspect-square overflow-hidden">
+  <div
+    class:list={[
+      "aspect-square overflow-hidden",
+      site.productImageFit === "contain" && "bg-white p-4",
+    ]}
+  >
     <MediaImage
       src={item.image}
       alt=""
+      fit={site.productImageFit}
       sizes="(min-width: 1024px) 280px, 50vw"
       class="transition duration-500 group-hover:scale-105"
     />
@@ -37,7 +43,7 @@ const message = `Hi, I'd like to order: ${item.name}${item.unit ? ` (${item.unit
       {formatPrice(item.price)}
     </p>
     <div class="mt-auto pt-3">
-            <a
+      <a
         href={whatsappLink(message)}
         target="_blank"
         rel="noopener"
