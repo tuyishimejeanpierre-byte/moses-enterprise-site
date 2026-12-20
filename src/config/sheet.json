@@ -1,5 +1,5 @@
 {
-  "itemsCsvUrl": "",
-  "offersCsvUrl": "",
-  "settingsCsvUrl": ""
+  "itemsCsvUrl": "https://docs.google.com/spreadsheets/d/e/2PACX-1vQxYO9-yYuFPNGCjUo5dv_gIyTHd2R6GH9HsC0OvwqvpJjzwouU7RkvphPHUwwn17Lv-K8eL-5PxiTJ/pub?gid=0&single=true&output=csv",
+  "offersCsvUrl": "https://docs.google.com/spreadsheets/d/e/2PACX-1vQxYO9-yYuFPNGCjUo5dv_gIyTHd2R6GH9HsC0OvwqvpJjzwouU7RkvphPHUwwn17Lv-K8eL-5PxiTJ/pub?gid=172313275&single=true&output=csv",
+  "settingsCsvUrl": "https://docs.google.com/spreadsheets/d/e/2PACX-1vQxYO9-yYuFPNGCjUo5dv_gIyTHd2R6GH9HsC0OvwqvpJjzwouU7RkvphPHUwwn17Lv-K8eL-5PxiTJ/pub?gid=2068730803&single=true&output=csv"
 }
