@@ -1,4 +1,5 @@
 ---
+import { site } from "../config/site";
 import { getOffers } from "../lib/items";
 import OfferCard from "./OfferCard.astro";
 
@@ -12,10 +13,10 @@ const offers = await getOffers(4);
         <div class="flex flex-wrap items-end justify-between gap-4">
           <div>
             <p class="text-sm font-medium uppercase tracking-widest text-accent">
-              This week's offers
+              Special offers
             </p>
             <h2 class="mt-2 text-3xl font-bold sm:text-4xl">
-              Save on your weekly shop
+              {site.copy.offersTitle}
             </h2>
           </div>
           <a

@@ -8,7 +8,7 @@ import MediaImage from "./MediaImage.astro";
   <SectionHeading
     eyebrow="Shop by category"
     title="Find what you need"
-    text="Everything for your kitchen and home, in one place."
+    text={site.copy.categoriesIntro}
   />
 
   <div class="mt-10 grid grid-cols-2 gap-4 sm:gap-6 md:grid-cols-3">
@@ -21,7 +21,7 @@ import MediaImage from "./MediaImage.astro";
           <MediaImage
             src={category.image}
             alt=""
-            sizes="(min-width: 768px) 25vw, 50vw"
+            sizes="(min-width: 768px) 33vw, 50vw"
             class="transition duration-500 group-hover:scale-105"
           />
           <div class="absolute inset-0 bg-gradient-to-t from-ink/80 via-ink/10 to-transparent" />

@@ -1,4 +1,5 @@
 ---
+import { site } from "../config/site";
 import { getFeatured } from "../lib/items";
 import SectionHeading from "./SectionHeading.astro";
 import ProductCard from "./ProductCard.astro";
@@ -12,8 +13,8 @@ const items = await getFeatured(8);
       <div class="flex flex-wrap items-end justify-between gap-4">
         <SectionHeading
           align="left"
-          eyebrow="Popular right now"
-          title="Our everyday essentials"
+          eyebrow={site.copy.featuredEyebrow}
+          title={site.copy.featuredTitle}
         />
         <a
           href="/products"

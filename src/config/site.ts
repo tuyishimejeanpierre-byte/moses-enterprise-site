@@ -80,7 +80,7 @@ const base = {
     title: "Your favourite drinks, cold and ready",
     subtitle:
       "Whisky, rum, vodka, waragi, cognac and wine at fair prices. Collect from the shop or have it delivered in Mukono.",
-    image: "", // later, a photo of the shop or shelves, e.g. "/images/hero.jpg"
+    image: "/images/hero.jpg", 
   },
 
   // slug must match the "category" column in the sheet
@@ -152,30 +152,41 @@ const base = {
     },
   ],
   orderNotice: "Orders are confirmed before delivery.",
+    copy: {
+    categoriesIntro:
+      "Whisky, rum, vodka, waragi, cognac and wine. Pick a category to browse.",
+    featuredEyebrow: "Customer favourites",
+    featuredTitle: "Our best sellers",
+    offersTitle: "Special prices on your favourites",
+    // the grey example text inside the order form on the Contact page
+    orderExample:
+      "e.g.\n1 x Bond 7\n2 x Uganda Waragi Original\n1 x Smirnoff No. 21",
+  },
 
-  about: {
-    eyebrow: "Our story",
-    title: "Your neighbourhood drinks shop",
+    about: {
+    eyebrow: "About us",
+    title: "Good drinks. Fair prices.",
     paragraphs: [
-      "Replace this with the owner's story: when Moses Enterprise opened, what it stocks, and why customers in Mukono trust it.",
-      "Keep it short and warm.",
+      "We believe good moments deserve good drinks. From everyday favourites to special-occasion bottles, we stock whisky, rum, vodka, waragi, cognac and wine at fair prices.",
+      "Our drinks are kept cold and ready, and our delivery brings your order to your doorstep fast. Browse the range, build your list, and we confirm your order before it leaves the shop.",
+      "We sell happiness in bottles, and we sell it responsibly. Our drinks are for adults aged 18 and above only, and we may ask for ID. Please drink responsibly.",
     ],
-    image: "",
+    image: "/images/about.jpg",
     highlights: [
       {
-        title: "Wide selection",
-        text: "Whisky, rum, vodka, waragi, cognac and wine under one roof.",
+        title: "Premium selection",
+        text: "Trusted brands, from everyday favourites to special-occasion bottles.",
       },
       {
-        title: "Fair, clear prices",
-        text: "Prices are updated on the site as they change.",
+        title: "Fair prices",
+        text: "Clear prices that we keep up to date on this site.",
       },
       {
-        title: "Local and reliable",
-        text: "A shop Mukono customers can count on.",
+        title: "Cold and fast",
+        text: "Chilled drinks, with delivery to your doorstep.",
       },
     ],
-  },
+  }, 
 
   testimonials: [] as { name: string; occasion: string; text: string }[],
 };
