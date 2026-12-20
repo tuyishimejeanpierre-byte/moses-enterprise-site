@@ -1,0 +1,53 @@
+---
+import { site } from "../config/site";
+import { formatPrice } from "../lib/format";
+import { whatsappLink } from "../lib/whatsapp";
+import type { Item } from "../lib/types";
+import MediaImage from "./MediaImage.astro";
+
+interface Props {
+  item: Item;
+}
+
+const { item } = Astro.props;
+const categoryTitle =
+  site.categories.find((c) => c.slug === item.category)?.title ??
+  item.category;
+const message = `Hi, I'd like to order: ${item.name}${item.unit ? ` (${item.unit})` : ""}.`;
+---
+
+<article
+  class="group flex h-full flex-col overflow-hidden rounded-2xl bg-white ring-1 ring-brand/10 transition hover:shadow-lg"
+>
+  <div class="aspect-square overflow-hidden">
+    <MediaImage
+      src={item.image}
+      alt=""
+      sizes="(min-width: 1024px) 280px, 50vw"
+      class="transition duration-500 group-hover:scale-105"
+    />
+  </div>
+  <div class="flex flex-1 flex-col p-4">
+    <p class="text-xs font-medium uppercase tracking-wider text-brand">
+      {categoryTitle}
+    </p>
+    <h3 class="mt-1 text-base font-semibold leading-snug">{item.name}</h3>
+    {item.unit && <p class="text-sm text-ink/70">{item.unit}</p>}
+    <p class="mt-2 text-lg font-bold text-brand-dark">
+      {formatPrice(item.price)}
+    </p>
+    <div class="mt-auto pt-3">
+            <a
+        href={whatsappLink(message)}
+        target="_blank"
+        rel="noopener"
+        data-add
+        data-name={item.name}
+        data-unit={item.unit ?? ""}
+        class="block rounded-full border border-brand/30 px-4 py-2 text-center text-sm font-semibold text-brand-dark transition-colors hover:bg-brand hover:text-white"
+      >
+        Add to my list
+      </a>
+    </div>
+  </div>
+</article>

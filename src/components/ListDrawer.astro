@@ -1,0 +1,284 @@
+---
+import { site } from "../config/site";
+import MethodPicker from "./MethodPicker.astro";
+
+const input =
+  "mt-1 w-full rounded-xl border border-brand/20 bg-white px-4 py-3 text-ink placeholder:text-ink/50 focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20";
+---
+
+<div
+  id="list-root"
+  data-wa={site.contact.whatsapp}
+  data-delivery={String(site.delivery.enabled)}
+>
+  <p id="list-status" class="sr-only" aria-live="polite"></p>
+
+  <div id="list-bar" class="hidden">
+    <button
+      id="list-open"
+      type="button"
+      class="fixed bottom-5 left-5 z-50 inline-flex items-center gap-2 rounded-full bg-ink px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-black/20 transition-transform hover:scale-105"
+    >
+      <svg
+        class="h-5 w-5"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.8"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <path d="M3 9h18M5 9l1.5 9.2a2 2 0 0 0 2 1.8h7a2 2 0 0 0 2-1.8L19 9M9 9l3-5 3 5" />
+      </svg>
+      My list
+      <span
+        id="list-count"
+        class="flex h-6 min-w-6 items-center justify-center rounded-full bg-accent px-1.5 text-xs font-bold text-ink"
+      >0</span>
+    </button>
+  </div>
+
+  <dialog
+    id="list-dialog"
+    aria-labelledby="list-title"
+    class="fixed inset-x-0 top-auto bottom-0 m-0 h-fit max-h-[90vh] w-full max-w-none overflow-hidden rounded-t-3xl bg-white p-0 text-ink shadow-2xl backdrop:bg-ink/50 sm:inset-y-0 sm:m-auto sm:max-w-lg sm:rounded-3xl"
+  >
+    <div class="flex max-h-[90vh] flex-col">
+      <div class="flex items-center justify-between border-b border-brand/10 px-6 py-4">
+        <h2 id="list-title" class="text-xl font-bold">My list</h2>
+        <button
+          id="list-close"
+          type="button"
+          aria-label="Close"
+          class="rounded-full p-2 hover:bg-brand/5"
+        >
+          <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <path d="M6 6l12 12M18 6 6 18" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="flex-1 overflow-y-auto px-6 py-4">
+        <p id="list-empty" class="py-8 text-center text-ink/70">
+          Your list is empty. Add products and send them all in one message.
+        </p>
+        <ul id="list-items" class="divide-y divide-brand/10"></ul>
+
+        <form id="list-form" class="mt-6 hidden space-y-4">
+          <label class="block text-sm font-medium">
+            Your name
+            <input name="name" class={input} placeholder="Jane" />
+          </label>
+          <MethodPicker />
+        </form>
+      </div>
+
+      <div id="list-actions" class="hidden gap-3 border-t border-brand/10 px-6 py-4">
+        <button
+          id="list-clear"
+          type="button"
+          class="rounded-full border border-brand/30 px-5 py-3 text-sm font-semibold text-brand-dark transition-colors hover:bg-brand/5"
+        >
+          Clear
+        </button>
+        <button
+          type="submit"
+          form="list-form"
+          class="flex-1 rounded-full bg-[#25D366] px-5 py-3 text-sm font-semibold text-ink transition-opacity hover:opacity-90"
+        >
+          Send list on WhatsApp
+        </button>
+      </div>
+    </div>
+  </dialog>
+</div>
+
+<script>
+  type Entry = { name: string; unit: string; qty: number };
+
+  const root = document.getElementById("list-root");
+
+  if (root) {
+    const KEY = "shop-list-v1";
+    const wa = root.dataset.wa ?? "";
+    const deliveryOn = root.dataset.delivery === "true";
+
+    const bar = document.getElementById("list-bar")!;
+    const openBtn = document.getElementById("list-open")!;
+    const count = document.getElementById("list-count")!;
+    const dialog = document.getElementById("list-dialog") as HTMLDialogElement;
+    const closeBtn = document.getElementById("list-close")!;
+    const itemsEl = document.getElementById("list-items")!;
+    const emptyEl = document.getElementById("list-empty")!;
+    const form = document.getElementById("list-form") as HTMLFormElement;
+    const actions = document.getElementById("list-actions")!;
+    const clearBtn = document.getElementById("list-clear")!;
+    const status = document.getElementById("list-status")!;
+    const area = form.querySelector<HTMLElement>("[data-area]");
+
+    function load(): Entry[] {
+      try {
+        const data = JSON.parse(localStorage.getItem(KEY) ?? "[]");
+        if (!Array.isArray(data)) return [];
+        return data.filter(
+          (e) => e && typeof e.name === "string" && Number.isFinite(e.qty) && e.qty > 0,
+        );
+      } catch {
+        return [];
+      }
+    }
+
+    let list: Entry[] = load();
+
+    function persist() {
+      try {
+        localStorage.setItem(KEY, JSON.stringify(list));
+      } catch {
+        // storage unavailable: the list still works until the page closes
+      }
+      render();
+    }
+
+    function makeButton(label: string, text: string, onClick: () => void) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.setAttribute("aria-label", label);
+      button.textContent = text;
+      button.className =
+        "flex h-8 w-8 items-center justify-center rounded-full border border-brand/30 text-lg leading-none hover:bg-brand/5";
+      button.addEventListener("click", onClick);
+      return button;
+    }
+
+    function render() {
+      count.textContent = String(list.length);
+      bar.classList.toggle("hidden", list.length === 0);
+      emptyEl.classList.toggle("hidden", list.length > 0);
+      form.classList.toggle("hidden", list.length === 0);
+      actions.classList.toggle("hidden", list.length === 0);
+      actions.classList.toggle("flex", list.length > 0);
+
+      itemsEl.replaceChildren();
+
+      list.forEach((entry, index) => {
+        const li = document.createElement("li");
+        li.className = "flex items-center gap-3 py-3";
+
+        const text = document.createElement("div");
+        text.className = "min-w-0 flex-1";
+        const name = document.createElement("p");
+        name.className = "truncate font-medium";
+        name.textContent = entry.name;
+        text.append(name);
+        if (entry.unit) {
+          const unit = document.createElement("p");
+          unit.className = "text-sm text-ink/70";
+          unit.textContent = entry.unit;
+          text.append(unit);
+        }
+
+        const controls = document.createElement("div");
+        controls.className = "flex items-center gap-2";
+        const qty = document.createElement("span");
+        qty.className = "min-w-6 text-center font-semibold";
+        qty.textContent = String(entry.qty);
+        controls.append(
+          makeButton(`Fewer ${entry.name}`, "−", () => {
+            entry.qty = Math.max(1, entry.qty - 1);
+            persist();
+          }),
+          qty,
+          makeButton(`More ${entry.name}`, "+", () => {
+            entry.qty += 1;
+            persist();
+          }),
+        );
+
+        const remove = makeButton(`Remove ${entry.name}`, "×", () => {
+          list.splice(index, 1);
+          persist();
+        });
+        remove.classList.add("text-ink/60");
+
+        li.append(text, controls, remove);
+        itemsEl.append(li);
+      });
+    }
+
+    function syncArea() {
+      const method = form.querySelector<HTMLInputElement>('input[name="method"]:checked');
+      area?.classList.toggle("hidden", method?.value !== "Delivery");
+    }
+
+    document.addEventListener("click", (event) => {
+      const target = (event.target as Element).closest<HTMLElement>("[data-add]");
+      if (!target) return;
+      event.preventDefault();
+
+      const name = target.dataset.name ?? "";
+      const unit = target.dataset.unit ?? "";
+      if (!name) return;
+
+      const existing = list.find((e) => e.name === name && e.unit === unit);
+      if (existing) existing.qty += 1;
+      else list.push({ name, unit, qty: 1 });
+      persist();
+
+      status.textContent = `${name} added to your list`;
+      const original = target.dataset.label ?? target.textContent ?? "";
+      target.dataset.label = original;
+      target.textContent = "Added ✓";
+      window.setTimeout(() => {
+        target.textContent = target.dataset.label ?? original;
+      }, 1200);
+    });
+
+    openBtn.addEventListener("click", () => dialog.showModal());
+    closeBtn.addEventListener("click", () => dialog.close());
+    dialog.addEventListener("click", (event) => {
+      if (event.target === dialog) dialog.close();
+    });
+    clearBtn.addEventListener("click", () => {
+      list = [];
+      persist();
+    });
+    form.addEventListener("change", syncArea);
+
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      if (list.length === 0) return;
+
+      const data = new FormData(form);
+      const name = String(data.get("name") ?? "").trim();
+      const method = String(data.get("method") ?? "Pickup");
+      const place = String(data.get("area") ?? "").trim();
+
+      const lines = [
+        name ? `Hi, my name is ${name}.` : "Hi,",
+        "I'd like to order:",
+        ...list.map(
+          (e) => `- ${e.qty} x ${e.name}${e.unit ? ` (${e.unit})` : ""}`,
+        ),
+      ];
+
+      if (deliveryOn) {
+        lines.push(
+          "",
+          method === "Delivery"
+            ? `Please deliver to: ${place || "(I will share my location)"}`
+            : "I will pick it up from the shop.",
+        );
+      }
+
+      window.open(
+        `https://wa.me/${wa}?text=${encodeURIComponent(lines.join("\n"))}`,
+        "_blank",
+        "noopener",
+      );
+    });
+
+    render();
+    syncArea();
+  }
+</script>

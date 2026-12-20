@@ -1,0 +1,60 @@
+---
+import { site } from "../config/site";
+import { whatsappLink } from "../lib/whatsapp";
+import WhatsAppIcon from "./WhatsAppIcon.astro";
+
+const { delivery, howToOrder } = site;
+---
+
+{
+  delivery.enabled && (
+    <section class="mx-auto max-w-6xl px-5 py-16">
+      <div class="grid gap-10 rounded-3xl bg-brand p-8 text-white sm:p-12 lg:grid-cols-2">
+        <div>
+          <p class="text-sm font-medium uppercase tracking-widest text-white/90">
+            Home delivery
+          </p>
+          <h2 class="mt-2 text-3xl font-bold sm:text-4xl">
+            We bring the shop to your door
+          </h2>
+          <p class="mt-4 text-white/90">
+            {delivery.note} Delivery fee: {delivery.fee}.
+          </p>
+
+          <p class="mt-6 text-sm font-medium text-white/90">We deliver to</p>
+          <ul class="mt-2 flex flex-wrap gap-2">
+            {delivery.areas.map((area) => (
+              <li class="rounded-full bg-white/15 px-4 py-1.5 text-sm">
+                {area}
+              </li>
+            ))}
+          </ul>
+
+          <a
+            href={whatsappLink()}
+            target="_blank"
+            rel="noopener"
+            class="mt-8 inline-flex items-center gap-2 rounded-full bg-white px-6 py-3 font-semibold text-brand-dark transition-colors hover:bg-surface"
+          >
+            <WhatsAppIcon class="h-5 w-5" />
+            Send your list
+          </a>
+        </div>
+
+        <ol class="space-y-6 self-center">
+          {howToOrder.map((step, index) => (
+            <li class="flex gap-4">
+              <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-accent font-bold text-ink">
+                {index + 1}
+              </span>
+              <div>
+                <h3 class="font-semibold">{step.title}</h3>
+                <p class="mt-1 text-sm text-white/90">{step.text}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+  )
+}

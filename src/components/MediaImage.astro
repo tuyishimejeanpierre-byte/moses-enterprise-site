@@ -1,0 +1,58 @@
+---
+import { responsiveImage } from "../lib/images";
+
+interface Props {
+  src?: string;
+  alt: string;
+  class?: string;
+  eager?: boolean;
+  sizes?: string;
+}
+
+const {
+  src,
+  alt,
+  class: className = "",
+  eager = false,
+  sizes = "(min-width: 1024px) 380px, (min-width: 640px) 50vw, 100vw",
+} = Astro.props;
+
+const image = src ? responsiveImage(src) : null;
+---
+{
+  src ? (
+    <img
+      src={image?.src}
+      srcset={image?.srcset}
+      sizes={image?.srcset ? sizes : undefined}
+      alt={alt}
+      loading={eager ? "eager" : "lazy"}
+      fetchpriority={eager ? "high" : undefined}
+      decoding="async"
+      class:list={["h-full w-full object-cover", className]}
+    />
+  ) : (
+    <div
+            role={alt ? "img" : undefined}
+      aria-label={alt || undefined}
+      aria-hidden={alt ? undefined : "true"}
+      class:list={[
+        "flex h-full w-full items-center justify-center bg-gradient-to-br from-accent/60 via-surface to-brand/20 text-brand/40",
+        className,
+      ]}
+    >
+      <svg
+        class="h-14 w-14"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+                <path d="M3 9h18M5 9l1.5 9.2a2 2 0 0 0 2 1.8h7a2 2 0 0 0 2-1.8L19 9M9 9l3-5 3 5" />
+      </svg>
+    </div>
+  )
+}

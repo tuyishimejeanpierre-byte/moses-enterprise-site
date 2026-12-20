@@ -1,0 +1,33 @@
+---
+import { getFeatured } from "../lib/items";
+import SectionHeading from "./SectionHeading.astro";
+import ProductCard from "./ProductCard.astro";
+
+const items = await getFeatured(8);
+---
+
+{
+  items.length > 0 && (
+    <section class="mx-auto max-w-6xl px-5 py-16">
+      <div class="flex flex-wrap items-end justify-between gap-4">
+        <SectionHeading
+          align="left"
+          eyebrow="Popular right now"
+          title="Our everyday essentials"
+        />
+        <a
+          href="/products"
+          class="font-semibold text-brand hover:text-brand-dark"
+        >
+          View all products →
+        </a>
+      </div>
+
+      <div class="mt-10 grid grid-cols-2 gap-4 sm:gap-6 md:grid-cols-3 lg:grid-cols-4">
+        {items.map((item) => (
+          <ProductCard item={item} />
+        ))}
+      </div>
+    </section>
+  )
+}

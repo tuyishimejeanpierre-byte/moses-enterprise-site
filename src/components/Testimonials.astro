@@ -1,0 +1,28 @@
+---
+import { site } from "../config/site";
+import SectionHeading from "./SectionHeading.astro";
+
+const { testimonials } = site;
+---
+
+{
+  testimonials.length > 0 && (
+    <section class="bg-white py-16">
+      <div class="mx-auto max-w-6xl px-5">
+                <SectionHeading eyebrow="Reviews" title="What our customers say" />
+        <div class="mt-12 grid gap-6 md:grid-cols-3">
+          {testimonials.map((t) => (
+            <figure class="rounded-2xl bg-surface p-7 ring-1 ring-brand/10">
+              <blockquote class="text-ink/80">“{t.text}”</blockquote>
+              <figcaption class="mt-5 text-sm">
+                                <span class="font-semibold text-ink">{t.name}</span>
+                {t.occasion && <span class="text-ink/60"> · {t.occasion}</span>}
+                <span class="text-ink/60"> · {t.occasion}</span>
+              </figcaption>
+            </figure>
+          ))}
+        </div>
+      </div>
+    </section>
+  )
+}

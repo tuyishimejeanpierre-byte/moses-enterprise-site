@@ -1,0 +1,38 @@
+---
+import { site } from "../config/site";
+import SectionHeading from "./SectionHeading.astro";
+import MediaImage from "./MediaImage.astro";
+---
+
+<section id="categories" class="mx-auto max-w-6xl px-5 py-16">
+  <SectionHeading
+    eyebrow="Shop by category"
+    title="Find what you need"
+    text="Everything for your kitchen and home, in one place."
+  />
+
+  <div class="mt-10 grid grid-cols-2 gap-4 sm:gap-6 md:grid-cols-4">
+    {
+      site.categories.map((category) => (
+        <a
+          href={`/products#${category.slug}`}
+          class="group relative block aspect-[4/5] overflow-hidden rounded-3xl"
+        >
+          <MediaImage
+            src={category.image}
+            alt=""
+            sizes="(min-width: 768px) 25vw, 50vw"
+            class="transition duration-500 group-hover:scale-105"
+          />
+          <div class="absolute inset-0 bg-gradient-to-t from-ink/80 via-ink/10 to-transparent" />
+          <div class="absolute inset-x-0 bottom-0 p-4 text-white sm:p-5">
+            <h3 class="text-lg font-bold sm:text-xl">{category.title}</h3>
+            <p class="mt-1 hidden text-sm text-white/90 sm:block">
+              {category.blurb}
+            </p>
+          </div>
+        </a>
+      ))
+    }
+  </div>
+</section>

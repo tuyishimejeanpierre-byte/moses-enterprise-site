@@ -1,0 +1,59 @@
+---
+import "@fontsource-variable/inter";
+import "@fontsource-variable/plus-jakarta-sans";
+import "../styles/global.css";
+import { site } from "../config/site";
+import Announcement from "../components/Announcement.astro";
+import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
+import WhatsAppFloat from "../components/WhatsAppFloat.astro";
+import ListDrawer from "../components/ListDrawer.astro";
+import Seo from "../components/Seo.astro";
+
+interface Props {
+  title?: string;
+  description?: string;
+  image?: string;
+}
+
+const {
+  title = `${site.name} | ${site.tagline}`,
+  description = site.description, image,
+} = Astro.props;
+
+// Turn site.theme into CSS variables so each client gets its own colours
+const themeStyle = Object.entries(site.theme)
+  .map(([key, value]) => `--color-${key}: ${value}`)
+  .join(";");
+---
+
+<!doctype html>
+<html lang="en" style={themeStyle}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content={site.theme.brand} />
+    <Seo title={title} description={description} image={image} />
+    <slot name="head" />
+  </head>
+  <body class="min-h-screen antialiased">
+    <a
+      href="#main"
+      class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-white focus:px-4 focus:py-2"
+    >
+      Skip to content
+    </a>
+    <Announcement />
+  
+    <Header />
+    <main id="main">
+      <slot />
+    </main>
+    <Footer />
+    <WhatsAppFloat />
+     <ListDrawer />
+  </body>
+</html>

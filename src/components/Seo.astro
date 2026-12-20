@@ -1,0 +1,59 @@
+---
+import { site } from "../config/site";
+import { toSchemaHours } from "../lib/schema";
+interface Props {
+  title: string;
+  description: string;
+  image?: string;
+}
+
+const { title, description, image = site.seo.ogImage } = Astro.props;
+
+const canonical = new URL(Astro.url.pathname, Astro.site ?? site.url);
+const ogImage = image ? new URL(image, canonical) : undefined;
+const socials = Object.values(site.socials).filter(Boolean);
+const hours = site.seo.openingHours.length
+  ? site.seo.openingHours
+  : toSchemaHours(site.hoursWeekly);
+const mapsLink = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(site.contact.address)}`;
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": site.seo.schemaType,
+  name: site.name,
+  description: site.description,
+  url: site.url,
+  telephone: site.contact.phone || undefined,
+  email: site.contact.email || undefined,
+  address: site.contact.address
+    ? { "@type": "PostalAddress", streetAddress: site.contact.address }
+    : undefined,
+  image: ogImage?.href,
+    openingHours: hours.length ? hours : undefined,
+  areaServed:
+    site.delivery.enabled && site.delivery.areas.length
+      ? site.delivery.areas
+      : undefined,
+  hasMap: mapsLink,
+  priceRange: site.seo.priceRange || undefined,
+  sameAs: socials.length ? socials : undefined,
+};
+
+const jsonLdString = JSON.stringify(jsonLd).replace(/</g, "\\u003c");
+---
+
+<link rel="canonical" href={canonical.href} />
+{site.seo.noindex && <meta name="robots" content="noindex, nofollow" />}
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content={site.name} />
+<meta property="og:title" content={title} />
+<meta property="og:description" content={description} />
+<meta property="og:url" content={canonical.href} />
+{ogImage && <meta property="og:image" content={ogImage.href} />}
+
+<meta name="twitter:card" content={ogImage ? "summary_large_image" : "summary"} />
+<meta name="twitter:title" content={title} />
+<meta name="twitter:description" content={description} />
+{ogImage && <meta name="twitter:image" content={ogImage.href} />}
+
+<script type="application/ld+json" set:html={jsonLdString} />

@@ -1,0 +1,72 @@
+---
+import { site } from "../config/site";
+import SectionHeading from "./SectionHeading.astro";
+import MediaImage from "./MediaImage.astro";
+
+const { contact } = site;
+const mapsLink = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(contact.address)}`;
+const tel = contact.phone.replace(/\s/g, "");
+---
+
+<section class="mx-auto max-w-6xl px-5 py-16">
+  <div
+    class="grid overflow-hidden rounded-3xl bg-white ring-1 ring-brand/10 md:grid-cols-2"
+  >
+    <div class="p-8 sm:p-12">
+      <SectionHeading
+        align="left"
+        eyebrow="Visit us"
+        title="Come and say hello"
+        text="Drop by the shop, or call ahead and we will have your order ready."
+      />
+
+      <dl class="mt-8 space-y-4 text-sm">
+        <div>
+          <dt class="text-ink/60">Address</dt>
+          <dd class="font-medium">{contact.address}</dd>
+        </div>
+        <div>
+          <dt class="text-ink/60">Opening hours</dt>
+          <dd class="font-medium">{site.hours}</dd>
+        </div>
+        <div>
+          <dt class="text-ink/60">Phone</dt>
+          <dd class="font-medium">{contact.phone}</dd>
+        </div>
+      </dl>
+
+      <div class="mt-8 flex flex-wrap gap-3">
+        <a
+          href={mapsLink}
+          target="_blank"
+          rel="noopener"
+          class="rounded-full bg-brand px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-brand-dark"
+        >
+          Get directions
+        </a>
+        <a
+          href={`tel:${tel}`}
+          class="rounded-full border border-brand/30 px-6 py-3 text-sm font-semibold text-brand-dark transition-colors hover:bg-brand/5"
+        >
+          Call the shop
+        </a>
+      </div>
+    </div>
+
+    <div class="min-h-72">
+      {
+        contact.mapEmbedUrl ? (
+          <iframe
+            src={contact.mapEmbedUrl}
+            title={`Map showing ${site.name}`}
+            loading="lazy"
+            referrerpolicy="no-referrer-when-downgrade"
+            class="h-full min-h-72 w-full border-0"
+          />
+        ) : (
+          <MediaImage src={site.about.image} alt={`${site.name} shop`} />
+        )
+      }
+    </div>
+  </div>
+</section>

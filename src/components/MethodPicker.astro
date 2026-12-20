@@ -1,0 +1,35 @@
+---
+import { site } from "../config/site";
+
+const input =
+  "mt-1 w-full rounded-xl border border-brand/20 bg-white px-4 py-3 text-ink placeholder:text-ink/50 focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20";
+const choice =
+  "block rounded-xl border border-brand/20 px-4 py-3 text-center text-sm font-medium transition-colors peer-checked:border-brand peer-checked:bg-brand peer-checked:text-white peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-brand";
+---
+
+{
+  site.delivery.enabled && (
+    <div class="space-y-3">
+      <fieldset>
+        <legend class="text-sm font-medium">How would you like to get it?</legend>
+        <div class="mt-2 flex gap-3">
+          <label class="flex-1 cursor-pointer">
+            <input type="radio" name="method" value="Pickup" checked class="peer sr-only" />
+            <span class={choice}>Pickup</span>
+          </label>
+          <label class="flex-1 cursor-pointer">
+            <input type="radio" name="method" value="Delivery" class="peer sr-only" />
+            <span class={choice}>Delivery</span>
+          </label>
+        </div>
+      </fieldset>
+
+      <div data-area class="hidden">
+        <label class="text-sm font-medium">
+          Delivery address or area
+          <input name="area" class={input} placeholder="e.g. Riverside, near the market" />
+        </label>
+      </div>
+    </div>
+  )
+}

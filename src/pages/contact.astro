@@ -1,0 +1,161 @@
+---
+import Base from "../layouts/Base.astro";
+import PageHeader from "../components/PageHeader.astro";
+import MethodPicker from "../components/MethodPicker.astro";
+import WhatsAppIcon from "../components/WhatsAppIcon.astro";
+import { site } from "../config/site";
+import { whatsappLink } from "../lib/whatsapp";
+
+const { contact } = site;
+const tel = contact.phone.replace(/\s/g, "");
+
+const input =
+  "mt-1 w-full rounded-xl border border-brand/20 bg-white px-4 py-3 text-ink placeholder:text-ink/50 focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20";
+---
+
+<Base
+  title={`Contact | ${site.name}`}
+  description={`Order or get in touch with ${site.name}. Send your shopping list on WhatsApp.`}
+>
+  <PageHeader
+    eyebrow="Get in touch"
+    title="Send us your list"
+    text="Type what you need and choose pickup or delivery. It opens in WhatsApp, ready to send."
+  />
+
+  <section class="mx-auto grid max-w-6xl gap-12 px-5 py-16 lg:grid-cols-2">
+    <div>
+      <h2 class="text-2xl font-bold">Reach us directly</h2>
+      <ul class="mt-6 space-y-5">
+        <li>
+          <a
+            href={whatsappLink()}
+            target="_blank"
+            rel="noopener"
+            class="inline-flex items-center gap-2 rounded-full bg-[#25D366] px-6 py-3 font-semibold text-ink transition-opacity hover:opacity-90"
+          >
+            <WhatsAppIcon class="h-5 w-5" />
+            Chat on WhatsApp
+          </a>
+        </li>
+        <li>
+          <p class="text-sm text-ink/70">Phone</p>
+          <a href={`tel:${tel}`} class="font-medium hover:text-brand">{contact.phone}</a>
+        </li>
+        <li>
+          <p class="text-sm text-ink/70">Email</p>
+          <a href={`mailto:${contact.email}`} class="font-medium hover:text-brand">{contact.email}</a>
+        </li>
+        <li>
+          <p class="text-sm text-ink/70">Address</p>
+          <p class="font-medium">{contact.address}</p>
+        </li>
+        <li>
+          <p class="text-sm text-ink/70">Opening hours</p>
+          <p class="font-medium">{site.hours}</p>
+        </li>
+      </ul>
+      <p class="mt-8 text-sm text-ink/70">
+        Prefer to pick items one by one?
+        <a href="/products" class="font-semibold text-brand hover:text-brand-dark">
+          Browse our products →
+        </a>
+      </p>
+    </div>
+
+    <form
+      id="order-form"
+      data-wa={contact.whatsapp}
+      class="space-y-5 rounded-3xl bg-white p-7 ring-1 ring-brand/10 sm:p-9"
+    >
+      <h2 class="text-2xl font-bold">Your shopping list</h2>
+
+      <label class="block text-sm font-medium">
+        Your name
+        <input name="name" required class={input} placeholder="Jane" />
+      </label>
+
+      <label class="block text-sm font-medium">
+        What do you need?
+        <textarea
+          name="list"
+          rows="6"
+          required
+          class={input}
+          placeholder={"e.g.\n2 kg rice\n1 bunch of bananas\n3 litres of milk"}
+        ></textarea>
+      </label>
+
+      <MethodPicker />
+
+      <button
+        type="submit"
+        class="inline-flex w-full items-center justify-center gap-2 rounded-full bg-brand px-6 py-3 font-semibold text-white transition-colors hover:bg-brand-dark"
+      >
+        <WhatsAppIcon class="h-5 w-5" />
+        Send on WhatsApp
+      </button>
+      <p class="text-center text-xs text-ink/60">
+        This opens WhatsApp with your message. Nothing is sent until you tap
+        send.
+      </p>
+    </form>
+  </section>
+
+  {
+    contact.mapEmbedUrl && (
+      <section class="mx-auto max-w-6xl px-5 pb-8">
+        <div class="aspect-[16/9] overflow-hidden rounded-3xl ring-1 ring-brand/10 md:aspect-[21/9]">
+          <iframe
+            src={contact.mapEmbedUrl}
+            title={`Map showing ${site.name}`}
+            loading="lazy"
+            referrerpolicy="no-referrer-when-downgrade"
+            class="h-full w-full border-0"
+          />
+        </div>
+      </section>
+    )
+  }
+</Base>
+
+<script>
+  const form = document.getElementById("order-form") as HTMLFormElement | null;
+
+  if (form) {
+    const wa = form.dataset.wa ?? "";
+    const area = form.querySelector<HTMLElement>("[data-area]");
+
+    const syncArea = () => {
+      const method = form.querySelector<HTMLInputElement>('input[name="method"]:checked');
+      area?.classList.toggle("hidden", method?.value !== "Delivery");
+    };
+
+    form.addEventListener("change", syncArea);
+    syncArea();
+
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const data = new FormData(form);
+
+      const name = String(data.get("name") ?? "").trim();
+      const list = String(data.get("list") ?? "").trim();
+      const method = String(data.get("method") ?? "");
+      const place = String(data.get("area") ?? "").trim();
+
+      const lines = [`Hi, my name is ${name}.`, "I'd like to order:", list];
+
+      if (method === "Delivery") {
+        lines.push("", `Please deliver to: ${place || "(I will share my location)"}`);
+      } else if (method === "Pickup") {
+        lines.push("", "I will pick it up from the shop.");
+      }
+
+      window.open(
+        `https://wa.me/${wa}?text=${encodeURIComponent(lines.join("\n"))}`,
+        "_blank",
+        "noopener",
+      );
+    });
+  }
+</script>

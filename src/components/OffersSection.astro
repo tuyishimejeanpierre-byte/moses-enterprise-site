@@ -1,0 +1,37 @@
+---
+import { getOffers } from "../lib/items";
+import OfferCard from "./OfferCard.astro";
+
+const offers = await getOffers(4);
+---
+
+{
+  offers.length > 0 && (
+    <section class="bg-brand-dark py-16 text-white">
+      <div class="mx-auto max-w-6xl px-5">
+        <div class="flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <p class="text-sm font-medium uppercase tracking-widest text-accent">
+              This week's offers
+            </p>
+            <h2 class="mt-2 text-3xl font-bold sm:text-4xl">
+              Save on your weekly shop
+            </h2>
+          </div>
+          <a
+            href="/offers"
+            class="font-semibold text-white underline-offset-4 hover:underline"
+          >
+            See all offers →
+          </a>
+        </div>
+
+        <div class="mt-10 grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-4">
+          {offers.map((offer) => (
+            <OfferCard offer={offer} />
+          ))}
+        </div>
+      </div>
+    </section>
+  )
+}

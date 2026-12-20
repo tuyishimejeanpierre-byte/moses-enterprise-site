@@ -1,0 +1,131 @@
+---
+import { site } from "../config/site";
+
+const mapsLink = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(site.contact.address)}`;
+const tel = site.contact.phone.replace(/\s/g, "");
+---
+
+<section class="relative z-10 mx-auto max-w-6xl px-5">
+  <div
+    id="info-strip"
+    data-hours={JSON.stringify(site.hoursWeekly)}
+    data-tz={site.timezone}
+    class="grid gap-6 rounded-3xl bg-white p-6 shadow-lg shadow-brand/10 ring-1 ring-brand/10 sm:grid-cols-3 sm:p-8"
+  >
+    <div class="flex items-start gap-4">
+      <span
+        class="mt-1.5 h-3 w-3 shrink-0 rounded-full bg-ink/30"
+        data-dot
+      ></span>
+      <div>
+        <p class="font-semibold" data-status>Opening hours</p>
+        <p class="mt-1 text-sm text-ink/70">{site.hours}</p>
+      </div>
+    </div>
+
+    <div>
+      <p class="font-semibold">Visit us</p>
+      <p class="mt-1 text-sm text-ink/70">{site.contact.address}</p>
+      <a
+        href={mapsLink}
+        target="_blank"
+        rel="noopener"
+        class="mt-1 inline-block text-sm font-semibold text-brand hover:text-brand-dark"
+      >
+        Get directions →
+      </a>
+    </div>
+
+    <div>
+      <p class="font-semibold">Call the shop</p>
+      <p class="mt-1 text-sm text-ink/70">{site.contact.phone}</p>
+      <a
+        href={`tel:${tel}`}
+        class="mt-1 inline-block text-sm font-semibold text-brand hover:text-brand-dark"
+      >
+        Call now →
+      </a>
+    </div>
+  </div>
+</section>
+
+<script>
+  const el = document.getElementById("info-strip");
+
+  if (el) {
+    const weekly = JSON.parse(el.dataset.hours ?? "[]") as (
+      | [string, string]
+      | null
+    )[];
+    const timeZone = el.dataset.tz || undefined;
+    const statusEl = el.querySelector<HTMLElement>("[data-status]");
+    const dot = el.querySelector<HTMLElement>("[data-dot]");
+    const dayNames = [
+      "Sunday",
+      "Monday",
+      "Tuesday",
+      "Wednesday",
+      "Thursday",
+      "Friday",
+      "Saturday",
+    ];
+
+    const toMinutes = (time: string) => {
+      const [h, m] = time.split(":").map(Number);
+      return h * 60 + m;
+    };
+
+    const format = (time: string) => {
+      const [h, m] = time.split(":").map(Number);
+      return `${h % 12 || 12}:${String(m).padStart(2, "0")} ${h >= 12 ? "pm" : "am"}`;
+    };
+
+    const update = () => {
+      if (weekly.length !== 7 || !statusEl || !dot) return;
+
+      const parts = new Intl.DateTimeFormat("en-US", {
+        timeZone,
+        weekday: "short",
+        hour: "2-digit",
+        minute: "2-digit",
+        hourCycle: "h23",
+      }).formatToParts(new Date());
+      const part = (type: string) =>
+        parts.find((p) => p.type === type)?.value ?? "";
+
+      const day = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].indexOf(
+        part("weekday"),
+      );
+      const minutes = Number(part("hour")) * 60 + Number(part("minute"));
+      const today = weekly[day];
+
+      dot.classList.remove("bg-ink/30", "bg-brand", "bg-red-500");
+
+      if (today && minutes >= toMinutes(today[0]) && minutes < toMinutes(today[1])) {
+        statusEl.textContent = `Open now · until ${format(today[1])}`;
+        dot.classList.add("bg-brand");
+        return;
+      }
+
+      dot.classList.add("bg-red-500");
+
+      if (today && minutes < toMinutes(today[0])) {
+        statusEl.textContent = `Closed · opens today at ${format(today[0])}`;
+        return;
+      }
+
+      for (let i = 1; i <= 7; i++) {
+        const next = weekly[(day + i) % 7];
+        if (next) {
+          const when = i === 1 ? "tomorrow" : dayNames[(day + i) % 7];
+          statusEl.textContent = `Closed · opens ${when} at ${format(next[0])}`;
+          return;
+        }
+      }
+      statusEl.textContent = "Closed";
+    };
+
+    update();
+    setInterval(update, 60_000);
+  }
+</script>

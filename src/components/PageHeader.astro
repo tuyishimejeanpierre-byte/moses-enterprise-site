@@ -1,0 +1,23 @@
+---
+interface Props {
+  eyebrow?: string;
+  title: string;
+  text?: string;
+}
+
+const { eyebrow, title, text } = Astro.props;
+---
+
+<section class="border-b border-brand/10 bg-white">
+  <div class="mx-auto max-w-3xl px-5 py-14 text-center">
+    {
+      eyebrow && (
+        <p class="text-sm font-medium uppercase tracking-widest text-brand">
+          {eyebrow}
+        </p>
+      )
+    }
+    <h1 class="mt-2 text-4xl font-semibold text-ink sm:text-5xl">{title}</h1>
+    {text && <p class="mt-4 text-lg text-ink/70">{text}</p>}
+  </div>
+</section>

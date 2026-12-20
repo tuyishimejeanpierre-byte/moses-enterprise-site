@@ -1,0 +1,14 @@
+---
+import { site } from "../config/site";
+---
+
+{
+  site.announcement && (
+    <div
+      class="bg-accent px-5 py-2.5 text-center text-sm font-medium text-ink"
+      role="status"
+    >
+      {site.announcement}
+    </div>
+  )
+}

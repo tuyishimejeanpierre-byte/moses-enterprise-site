@@ -1,0 +1,68 @@
+---
+import type { Offer } from "../lib/types";
+import { formatPrice, discountPercent, shortDate } from "../lib/format";
+import { whatsappLink } from "../lib/whatsapp";
+import MediaImage from "./MediaImage.astro";
+
+interface Props {
+  offer: Offer;
+}
+
+const { offer } = Astro.props;
+const off = discountPercent(offer.price, offer.oldPrice);
+const message = `Hi, I'd like to order: ${offer.title}${offer.unit ? ` (${offer.unit})` : ""} at ${formatPrice(offer.price)}.`;
+---
+
+<article
+  class="group flex h-full flex-col overflow-hidden rounded-2xl bg-white text-ink shadow-sm"
+>
+  <div class="relative aspect-square overflow-hidden">
+    <MediaImage
+      src={offer.image}
+      alt=""
+      sizes="(min-width: 1024px) 280px, 50vw"
+      class="transition duration-500 group-hover:scale-105"
+    />
+    {
+      off > 0 && (
+        <span class="absolute left-3 top-3 rounded-full bg-accent px-3 py-1 text-xs font-bold text-ink">
+          -{off}%
+        </span>
+      )
+    }
+  </div>
+  <div class="flex flex-1 flex-col p-4 sm:p-5">
+    <h3 class="text-base font-semibold leading-snug sm:text-lg">
+      {offer.title}
+    </h3>
+    {offer.unit && <p class="text-sm text-ink/70">{offer.unit}
+     Ends {shortDate(offer.endDate)}
+    </p>}
+
+    <div class="mt-2 flex flex-wrap items-baseline gap-x-2">
+      <span class="text-lg font-bold text-brand-dark sm:text-xl">
+        {formatPrice(offer.price)}
+      </span>
+      {
+        offer.oldPrice && (
+          <span class="text-sm text-ink/60 line-through">
+            {formatPrice(offer.oldPrice)}
+          </span>
+        )
+      }
+    </div>
+    <div class="mt-auto pt-4">
+            <a
+        href={whatsappLink(message)}
+        target="_blank"
+        rel="noopener"
+        data-add
+        data-name={offer.title}
+        data-unit={offer.unit ?? ""}
+        class="block rounded-full bg-brand px-4 py-2 text-center text-sm font-semibold text-white transition-colors hover:bg-brand-dark"
+      >
+        Add to my list
+      </a>
+    </div>
+  </div>
+</article>
