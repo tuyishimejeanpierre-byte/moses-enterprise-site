@@ -9,7 +9,7 @@ const base = {
   tagline: "Cold drinks, fair prices, delivered in Mukono",
   description:
     "Moses Enterprise in Mukono stocks whisky, rum, vodka, waragi, cognac and wine at fair prices. Order for pickup or delivery. 18+ only.",
-  url: "https://example.com", // set to the live address after deploying
+  url:"https://moses-enterprise.pages.dev",
 
   currency: "UGX",
 
